@@ -108,7 +108,15 @@ As noted before, multiple stat lines can exist for a single player in the same s
 
 ## Flask Application
 
-Our server currently only serves up static html pages for each player, team, and season we have created. The Flask application has routes for players, seasons, and teams. The server also has routes for the splash page, about page, and the javascript we use to create the sortable tables in our statistics pages. Future plans include dynamically creating the pages to replace our current model of serving up static html along with placing our flask application behind nginx.
+The Flask application has routes for players, seasons, and teams. The server also has routes for the splash page, about page, and the javascript we use to create the sortable tables in our statistics pages.
+
+Our server dynamically generates the necessary pages for teams, seasons, and players. The team, season, player, and splash page all have templates in our templates directory. All of the template pages extend the base.html file that defines the header each page displays. 
+
+The team page endpoint dynamically determines how many decades the team's statistics span and builds an accordion pane for each respective decade. Each decade's accordion pane is then filled with the correct season and player statistics.
+
+The player page endpoint returns a dynamic HTML page with the correct statistics for a given player in the database. The player template creates an accordion pane for each season returned by the database query for the given player ID. 
+
+The season page endpoint returns a dynamically generated HTML page with the statistics for each team that played during that season. The teams are sortable by each statistical category.
 
 ## Test
 
