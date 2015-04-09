@@ -164,7 +164,9 @@ Our API endpoint tests generally include two types of tests. One tests against o
 We have several helper functions that we added for turning each of our Flask models into json-friendly dictionaries, as well as for aggregating player statistics into a single StatLine for the player pages. The tests for the dictionary functions are all straightforward, just verifying that all the keys that should be in each dictionary are present, and verifying that the values for some fields (such as player_id in team-specific StatLines) are set correctly. For our aggregation function, we verify that it is commutative (which is important because the order in which StatLines are presented may change as more data is added to the database), and that it works when there are both only one and multiple StatLines, which can both occur if a player is new, or if a team is new, or if a team's name and location change.
 
 ## Hosting 
-The current iteration of the site is running on a Rackspace VM, running the apache2 web server and using the mod_wsgi module. The mod_wsgi module provides apache2 with an interface for hosting any Python application that implements WSGI (Web Server Gateway Interface), which is what Flask is built on (as well as the Jinja2 template engine). 
+
+The current iteration of the site is running on a Rackspace VM, running the apache2 web server and using the mod_wsgi module. The mod_wsgi module provides apache2 with an interface for hosting any Python application that implements WSGI (Web Server Gateway Interface), which is what Flask is built on (as well as the Jinja2 template engine). Some other options that could have been used for this project include Django, CherryPy, Pyramid, or even implementing the WSGI directly and pointing Apache to it. Flask was a better choice than many other options because it is very well documented, there are many examples and tutorials to follow for just about anything desirable, and the template engine comes built in which simplifies setup and configuration issues.
+ 
 Here is the apache2 configuration we set up: 
  
     <VirtualHost *:80>
