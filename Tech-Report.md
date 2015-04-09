@@ -4,9 +4,13 @@
 The National Basketball Association has hundreds of players and hundreds of basketball games each year. It has recorded interesting stats on them for almost the entirety of its existence.  
 
 Until recently, these statistics were unavailable to the general public. In recent years, the NBA created a complicated, undocumented REST API to access different types of statistics they have recorded in their vast databases. They also created a website to display this information, but it is mostly a leaderboard-type website for the casual fan. It is very difficult to do any analysis or useful computation on their website. Furthermore, requests to the API are obfuscated by numerous extraneous parameters that are not clearly relevant to the request.
+
 ### Solution
-We created our service, NBA Stats, to improve the use case of this data. Instead of an undocumented, complicated API with many different query parameters, we made a couple improvements. First, we simplified the data model to be per season, not per game. This drastically reduced both the information we needed to store, and the complexity of the information to process. Second, we simplified the API to three common categories: teams, players, and seasons.   We made a page on our website for each of these “pillars”, which displays statistics about each of them for a given season. We believe that this will make the data much more accessible to the average developer as it will save them a lot of time that would be otherwise spent figuring out which query parameters mean what, and when they are optional.  
+
+We created our service, NBA Stats, to improve the use case of this data. Instead of an undocumented, complicated API with many different query parameters, we made a couple improvements. First, we simplified the data model to be per season, not per game. This drastically reduced both the information we needed to store, and the complexity of the information to process. Second, we simplified the API to three common categories: teams, players, and seasons.   We made a page on our website for each of these “pillars”, which displays statistics about each of them for a given season. We believe that this will make the data much more accessible to the average developer as it will save them a lot of time that would be otherwise spent figuring out which query parameters mean what, and when they are optional.
+
 ### Use Cases
+
 One possible use case for our solution is for someone who is picking players for a fantasy basketball draft. Often, some statistics are provided to the participants, but in our experience, the initial draft picking usually has statistics for only the previous season, and any trading decisions made during the season are usually supported only by the current season’s statistics and standings. Hence, the overarching problem here is that a single point does not make a line. With our API, it is possible to draw from a much richer pool of information to provide yourself (and if you’re feeling particularly generous, others) with the data required to make a better decision. This could be done a number of ways. One could simply look back to see how an individual player performed in previous seasons, perhaps to determine if they have a history of poor performance, or if they are simply experiencing a brief lull. A more advanced user could grab data from multiple players and analyze how an entire draft team they are considering recruiting would have performed in the past; or they could be looking at shifting their entire roster mid-season and are looking to determine what really makes the best trades for their current roster (or, what are they giving up to their opponents). Still other users could integrate this data with a history of player injuries to further enrich their experience. It is very difficult to add additional relevant data and make a poorer decision as a result.  
 
 Another use case would be as a sports analyst. A tech-savvy analyst could look at our API and see the ability to investigate trends in team behaviors. They could look into how team’s performances are affected by trades involving players with high numbers of assists. They could investigate trends like are modern NBA teams starting to increase their focus on defense, by looking at how things like defensive rebounds, steals and blocks are changing over the past twenty year. They can get a very general idea of the kind of offense a team plays by looking at their breakdown of field goal, three, and free throw attempts and conversions, or they could investigate how different coaching styles change these kinds of statistics.  
@@ -14,6 +18,7 @@ Another use case would be as a sports analyst. A tech-savvy analyst could look a
 Yet another use could be as an introduction to some of the features and principles of basketball. It is simple to get a list of players, and find ones that are comparatively well known, to make the learning more accessible. This could lead into a dialogue of how teams are affected by “star players,” and what kinds of statistics a star has compared to the average professional athlete; followed by a look into the careers of several “stars,” investigating how their performance changes as their career progresses and until they retire. The statistics data itself could be used as a learning to for introducing different concepts and how they affect a team’s performance, like the importance of defensive rebounds and steals as a metric for a team’s defensive capability, and why different numbers of three pointers are taken by different teams. All of this is facilitated by our API.
 
 ## Design
+
 ![UML Diagram](http://i57.tinypic.com/30u6cyo.jpg)
 
 ## Flask Models
@@ -118,9 +123,13 @@ The player page endpoint returns a dynamic HTML page with the correct statistics
 
 The season page endpoint returns a dynamically generated HTML page with the statistics for each team that played during that season. The teams are sortable by each statistical category.
 
+The splash page endpoint returns a generated HTML for three sections (plus links to our about page and unit testing page). The seasons are displayed in reverse chronological order, the teams are sorted and displayed alphabetically, and the players are sorted alphabetically by last name and displayed depending on the active alphabet tab. Some letters are not present because there is currently no player in the NBA with a last name starting with that letter; however the splash page will still display correctly when such players are added.
+
 ## Test
 
 We use SQL Alchemy’s automap feature, which reads from our database and automatically generates the models based on the tables and the relationships contained in the table descriptions. As such, there was not much in the way of models to test, so generally our tests try to verify that several test model instances inserted into the database can be retrieved, and in the resulting instances, we verify that several fields are accessible and contain the expected values.
+
+Additionally, we created a separate test database which our tests operate on. This allowed us to copy over a subset of our 'production' database and be able to verify certain aspects work. For example, one issue we had was with getting player by id and season endpoint, as it was failing to get a specific season stat line and was instead just returning all of the seasons available. We feel it was better to simply duplicate a subset of the production data because the number of columns in the statline table made it infeasible to make testing objects for all the different endpoints that we wanted to test.
 
 ### Seasons
 
@@ -137,6 +146,8 @@ We test the player model in two different ways. Similarly to the Team and Season
 ### StatLines
 
 The StatLine model varies from the other models in that there are restrictions on values of the player_id reference, and the team_id reference. As we mentioned before, a StatLine for a player will have a player_id and a team_id along with a season, to indicate that the StatLine represents the referenced player’s contribution to the referenced team in the referenced season. However, team StatLines do not have players associated with them, and so the player_id is null in those lines. Our current database does not enforce that restriction, so we did not expect that the automatically generated StatLine model would enforce. We do the same kind of test as we did for the other Models, to verify that we can get two different test StatLines (player-specific and team-specific StatLines) from the database and verify that they have the expected statistic fields. Then we also verify that we can fetch a group of StatLines.
+
+### API Endpoints
 
 ## Hosting 
 The current iteration of the site is running on a Rackspace VM, running the apache2 web server and using the mod_wsgi module. The mod_wsgi module provides apache2 with an interface for hosting any Python application that implements WSGI (Web Server Gateway Interface), which is what Flask is built on (as well as the Jinja2 template engine). 
