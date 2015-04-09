@@ -7,7 +7,7 @@ Until recently, these statistics were unavailable to the general public. In rece
 
 ### Solution
 
-We created our service, NBA Stats, to improve the use case of this data. Instead of an undocumented, complicated API with many different query parameters, we made a couple improvements. First, we simplified the data model to be per season, not per game. This drastically reduced both the information we needed to store, and the complexity of the information to process. Second, we simplified the API to three common categories: teams, players, and seasons.   We made a page on our website for each of these “pillars”, which displays statistics about each of them for a given season. We believe that this will make the data much more accessible to the average developer as it will save them a lot of time that would be otherwise spent figuring out which query parameters mean what, and when they are optional.
+We created our service, NBA Stats, to improve the use case of this data. We pulled data from their more complicated API, taking many different and undocumented query parameters, and we improved the accessibility of the data with a couple improvements. First, we simplified the data model to be per season, not per game. This drastically reduced both the information we needed to store, and the complexity of the information to process. Second, we simplified the API to three common categories: teams, players, and seasons.   We made a page on our website for each of these “pillars”, which displays statistics about each of them for a given season. We believe that this will make the data much more accessible to the average developer as it will save them a lot of time that would be otherwise spent figuring out which query parameters mean what, and when they are optional.
 
 ### Use Cases
 
@@ -15,7 +15,7 @@ One possible use case for our solution is for someone who is picking players for
 
 Another use case would be as a sports analyst. A tech-savvy analyst could look at our API and see the ability to investigate trends in team behaviors. They could look into how team’s performances are affected by trades involving players with high numbers of assists. They could investigate trends like are modern NBA teams starting to increase their focus on defense, by looking at how things like defensive rebounds, steals and blocks are changing over the past twenty year. They can get a very general idea of the kind of offense a team plays by looking at their breakdown of field goal, three, and free throw attempts and conversions, or they could investigate how different coaching styles change these kinds of statistics.  
 
-Yet another use could be as an introduction to some of the features and principles of basketball. It is simple to get a list of players, and find ones that are comparatively well known, to make the learning more accessible. This could lead into a dialogue of how teams are affected by “star players,” and what kinds of statistics a star has compared to the average professional athlete; followed by a look into the careers of several “stars,” investigating how their performance changes as their career progresses and until they retire. The statistics data itself could be used as a learning to for introducing different concepts and how they affect a team’s performance, like the importance of defensive rebounds and steals as a metric for a team’s defensive capability, and why different numbers of three pointers are taken by different teams. All of this is facilitated by our API.
+Yet another use could be as an introduction to some of the features and principles of basketball. It is simple to get a list of players, and find ones that are comparatively well known, to make the learning more accessible. This could lead into a dialogue of how teams are affected by “star players,” and what kinds of statistics a star has compared to the average professional athlete; followed by a look into the careers of several “stars,” investigating how their performance changes as their career progresses and until they retire. The statistics data itself could be used as a learning to for introducing different concepts and how they affect a team’s performance, like the importance of defensive rebounds and steals as a metric for a team’s defensive capability, and why different numbers of three pointers are taken by different teams. All of this is easily facilitated by our API.
 
 ## Design
 
@@ -69,7 +69,7 @@ All of the stats are:
 * Points (pts)
 * Plus-minus (plusminus)
 
-Most of the stats for a team are the sum of the stats for all of the players that played in that game. Thus, a couple of the fields, like minutes played, are mostly meaningless for a team, since the number of minutes played, barring overtime periods, is the same every game. Conversely, some of the stats for the player are just a function of the team’s, such as wins and losses.
+Most of the stats for a team are the sum of the stats for all of the players that played in that game. Thus, a couple of the fields, like minutes played, are mostly meaningless for a team, since the number of minutes played, barring overtime periods, is the same every game. Conversely, some of the stats for the player are just a function of the team’s, such as wins and losses. As such, it is important for the user to know what the stats are and how they contribute to a player's performance to understand some of the decisions we've made regarding the accumulation and presentation of the statistics.
 
 ### Stat errors
 
@@ -83,7 +83,7 @@ Due to our programming backgrounds and simplicity on the client side, we chose t
 
 ### Seasons Endpoint
 
-The seasons endpoint generates a json object listing all of the seasons with stat lines in our database. The endpoint has no required parameters as it returns a collection of all of the available seasons.
+The seasons endpoint generates a json object listing all of the seasons with stat lines in our database. The endpoint has no required parameters as it returns a collection of all of the available seasons. These seasons should be used as the basis for making requests on a per-season basis, in any of team, player or season requests.
 
 ### Season Endpoint
 
@@ -93,19 +93,27 @@ As previously mentioned, requests for season information for seasons before 1974
 
 ### Players Endpoint
 
-The players endpoint generates a collection of json objects of all of the players with available stat lines in our database and their corresponding statistics. This endpoint does not have any required inputs as it returns every player with available statistics.
+The players endpoint generates a collection of json objects of all of the players with available stat lines in our database and their corresponding statistics. This endpoint does not have any required inputs as it returns every player with available statistics. Each player will have an ID that can be used  should be used as the basis for requests to the player and the player-by-season endpoint.
 
 ### Player Endpoint
 
-The player endpoint generates a json object of player statistics for all seasons that the player has statistics for in their NBA career. The endpoint takes a player ID and retrieves all stat lines for the corresponding player, and generates a series of tables to display the player’s statistics by year for each season. A single season stat line for a player is retrieved when the player ID and a season ID are given. The single season stat line for the player is returned as a json object.
+The player endpoint generates a json object of the player with the corresponding ID. This endpoint is primarily for convenience (eg, to minimize network traffic), as the players endpoint above will return all player objects in the database.
+
+### Player By Season Endpoint
+
+The player endpoint generates a json object of player statistics for the input season that the player has statistics for in their NBA career. The endpoint takes a player ID and retrieves all stat lines for the corresponding player. The single season stat line for the player is returned as a json object.
 
 ### Teams Endpoint
 
-The teams endpoint generates a json object containing the collection of all of the teams in our database with available statistics and each team’s corresponding statistics. This endpoint does not have any required inputs similar to the players endpoint as it returns all of the available teams.
+The teams endpoint generates a json object containing the collection of all of the teams in our database with available statistics. This endpoint does not have any required inputs similar to the players endpoint as it returns all of the available teams. This endpoint should be used as the basis for future requests to the team and team-by-season endpoints.
 
 ### Team Endpoint
 
-The team endpoint generates a json object the of team statistics for all players on the team, and the teams total statistics for each season the team has been in existence. The endpoint takes a team ID and returns the appropriate statistics as described above in a json object. A single season stat line for a team is retrieved by including the team ID and a season ID according to the API required syntax. The team’s single season stat line is returned in a json object. Some teams have changed location throughout their existence, for example the Oklahoma City Thunder changed location and name from the Seattle SuperSonics in 2008. For teams such as this, the stats for the team’s existence (to the extent that the NBA has stats recorded) will be available regardless of name changes. Simply be aware that their names will always be represented by the name that they are currently known.
+The team endpoint generates a json object the of team with the given ID. As with the player endpoint, this endpoint is provided primarily for convenience, as the teams endpoint provides this information for all teams. Some teams have changed location throughout their existence, for example the Oklahoma City Thunder changed location and name from the Seattle SuperSonics in 2008. For teams such as this, the stats for the team’s existence (to the extent that the NBA has stats recorded) will be available regardless of name changes. However, be aware that their names will always be represented by the name as  they are currently known.
+
+### Team By Season Endpoint
+
+The team endpoint generates a json object the of team statistics for all players on the team, and the teams total statistics for each season the team has been in existence. A single season stat line for a team is retrieved by including the team ID and a season ID. The team’s single season stat line is returned in a json object. As noted above, be wary of team name changes when making requests for older data.
 
 ### Potential Discrepancies
 
@@ -113,9 +121,9 @@ As noted before, multiple stat lines can exist for a single player in the same s
 
 ## Flask Application
 
-The Flask application has routes for players, seasons, and teams. The server also has routes for the splash page, about page, and the javascript we use to create the sortable tables in our statistics pages.
+The Flask application has routes for players, seasons, and teams. The server also has routes for the about page, and the javascript we use to create the sortable tables in our statistics pages.
 
-Our server dynamically generates the necessary pages for teams, seasons, and players. The team, season, player, and splash page all have templates in our templates directory. All of the template pages extend the base.html file that defines the header each page displays. 
+Our server dynamically generates the necessary pages for our splash, teams, seasons, and players. The team, season, player, and splash page all have templates in our templates directory. All of the template pages extend the base.html file that defines the header each page displays.
 
 The team page endpoint dynamically determines how many decades the team's statistics span and builds an accordion pane for each respective decade. Each decade's accordion pane is then filled with the correct season and player statistics.
 
@@ -148,6 +156,12 @@ We test the player model in two different ways. Similarly to the Team and Season
 The StatLine model varies from the other models in that there are restrictions on values of the player_id reference, and the team_id reference. As we mentioned before, a StatLine for a player will have a player_id and a team_id along with a season, to indicate that the StatLine represents the referenced player’s contribution to the referenced team in the referenced season. However, team StatLines do not have players associated with them, and so the player_id is null in those lines. Our current database does not enforce that restriction, so we did not expect that the automatically generated StatLine model would enforce. We do the same kind of test as we did for the other Models, to verify that we can get two different test StatLines (player-specific and team-specific StatLines) from the database and verify that they have the expected statistic fields. Then we also verify that we can fetch a group of StatLines.
 
 ### API Endpoints
+
+Our API endpoint tests generally include two types of tests. One tests against objects that we specifically added to the testing database on each test, to verify that our API works with specific and unique objects, where there are no objects that are even similar in the database. The other type of tests run primarily against the production data set copy in the test database to verify that even in the presence of a much larger amount of data (currently, three years worth of statistics for all teams and players), the results it produces are as expected; namely that we don't pull extra seasons when requesting team statistics, or similar cases.
+
+### Helper Functions
+
+We have several helper functions that we added for turning each of our Flask models into json-friendly dictionaries, as well as for aggregating player statistics into a single StatLine for the player pages. The tests for the dictionary functions are all straightforward, just verifying that all the keys that should be in each dictionary are present, and verifying that the values for some fields (such as player_id in team-specific StatLines) are set correctly. For our aggregation function, we verify that it is commutative (which is important because the order in which StatLines are presented may change as more data is added to the database), and that it works when there are both only one and multiple StatLines, which can both occur if a player is new, or if a team is new, or if a team's name and location change.
 
 ## Hosting 
 The current iteration of the site is running on a Rackspace VM, running the apache2 web server and using the mod_wsgi module. The mod_wsgi module provides apache2 with an interface for hosting any Python application that implements WSGI (Web Server Gateway Interface), which is what Flask is built on (as well as the Jinja2 template engine). 
